@@ -15,6 +15,19 @@
       </div>
     </header>
 
+    <RouterLink
+      v-if="featureEntry"
+      class="feature-banner"
+      :to="featureEntry.to"
+      :data-testid="featureEntry.testid"
+    >
+      <span class="feature-banner-text">
+        <strong>{{ featureEntry.title }}</strong>
+        <span>{{ featureEntry.desc }}</span>
+      </span>
+      <span class="feature-banner-cta">{{ featureEntry.cta }} →</span>
+    </RouterLink>
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -115,6 +128,25 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+
+// 温度热像 / 诊断审计两个模块挂接新的热像依据专用视图。
+const FEATURE_ENTRIES: Record<string, { to: string; testid: string; title: string; desc: string; cta: string }> = {
+  thermal: {
+    to: '/thermal-evidence',
+    testid: 'entry-thermal-evidence',
+    title: '热像病灶视图：打开异常图层',
+    desc: '在同次巡检的多片温区中打开异常图层，以图表查看实际输入图层与各温区最高温，沿轴承等模型故障结果生成可签收的热像依据；不同巡检时间的温区不会并入同一份依据。',
+    cta: '打开热像依据视图',
+  },
+  audit: {
+    to: '/audit-review',
+    testid: 'entry-audit-review',
+    title: '诊断审计：用可签收热像依据处理故障复查',
+    desc: '从审计原申请打开已选温区，核对签收范围与实际影响模型的温区；重新标定换坐标后仍按原部位复查北区 98℃ 的签收结论，可核对通过或明确退回原申请。',
+    cta: '打开热像复查审计',
+  },
+}
+const featureEntry = computed(() => FEATURE_ENTRIES[props.moduleKey] ?? null)
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -192,3 +224,26 @@ async function reload() {
 
 onMounted(reload)
 </script>
+
+<style scoped>
+.feature-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 4px 0 14px;
+  padding: 14px 18px;
+  border: 1px solid #9fbfae;
+  border-left: 5px solid #175849;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #eef5f0 0%, #f7faf7 60%, #fff 100%);
+  text-decoration: none;
+  color: #192e27;
+}
+.feature-banner-text { display: flex; flex-direction: column; gap: 4px; min-width: 260px; flex: 1; }
+.feature-banner-text strong { font-size: 15px; color: #163e32; }
+.feature-banner-text span { font-size: 12.5px; line-height: 1.7; color: #50665e; }
+.feature-banner-cta { flex: none; background: #175849; color: #fff; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 700; }
+.feature-banner:hover .feature-banner-cta { background: #254d40; }
+</style>
